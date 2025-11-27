@@ -83,6 +83,15 @@ const argv = yargs(hideBin(process.argv))
   .alias('help', 'h')
   .argv;
 
+// Custom error classes
+class ConfigurationError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'ConfigurationError';
+    this.type = ERROR_TYPES.VALIDATION;
+  }
+}
+
 // Configuration variables with validation
 function validateConfig(config) {
   const errors = [];
@@ -95,7 +104,7 @@ function validateConfig(config) {
     errors.push(`Local file path does not exist: ${config.localFilePath}`);
   }
   
-  if (config.maxFileSize < 1 || config.maxFileSize > 1000) {
+  if (config.maxFileSize < 1024 * 1024 || config.maxFileSize > 1000 * 1024 * 1024) {
     errors.push('Max file size must be between 1MB and 1000MB');
   }
   
@@ -159,15 +168,6 @@ class Logger {
 }
 
 const logger = new Logger(config.logLevel);
-
-// Custom error classes
-class ConfigurationError extends Error {
-  constructor(message) {
-    super(message);
-    this.name = 'ConfigurationError';
-    this.type = ERROR_TYPES.VALIDATION;
-  }
-}
 
 class NetworkError extends Error {
   constructor(message, originalError = null) {
